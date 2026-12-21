@@ -1,6 +1,7 @@
 from abc import abstractmethod
+from collections.abc import Generator
 from pathlib import Path
-from typing import Any, Generator
+from typing import Any
 
 import requests
 
@@ -47,20 +48,20 @@ class PathAPIUp(PathAPIbase):
         return self._path.relative_to(self._path_api)
 
     def __repr__(self) -> str:
-        return f"PathAPIUp({repr(self._path)}, {repr(self._f_type)}, {repr(self._path_api)}, {repr(self._api)})"
+        return f"PathAPIUp({self._path!r}, {self._f_type!r}, {self._path_api!r}, {self._api!r})"
 
     def push(self) -> requests.Response:
         if self._path.is_dir():
             raise NotImplementedError("Directory upload not implemented")
         return self._api.put_file_native(self._path, self._f_type, self.path_api_rel)
 
-    def glob(self, pattern: str) -> Generator["PathAPIUp", Any, None]:
+    def glob(self, pattern: str) -> Generator[PathAPIUp, Any]:
         return (
             type(self)(p, self._f_type, self._path_api, self._api)
             for p in self._path.glob(pattern)
         )
 
-    def rglob(self, pattern: str) -> Generator["PathAPIUp", Any, None]:
+    def rglob(self, pattern: str) -> Generator[PathAPIUp, Any]:
         return (
             type(self)(p, self._f_type, self._path_api, self._api)
             for p in self._path.rglob(pattern)
@@ -74,9 +75,7 @@ class PathAPIDown(PathAPIbase):
         self._api = api
 
     def __repr__(self) -> str:
-        return (
-            f"PathAPIDown({repr(self._path)}, {repr(self._file_id)}, {repr(self._api)})"
-        )
+        return f"PathAPIDown({self._path!r}, {self._file_id!r}, {self._api!r})"
 
     def get(self, mkdir: bool = True, parents: bool = True) -> requests.Response:
         if mkdir:

@@ -126,7 +126,7 @@ async def job_file_post(
     job_id: str,
     type: Literal["artifact", "log", "output"],
     base_path: str = "",
-    file: UploadFile = File(...),
+    file: UploadFile = File(...),  # noqa: B008 - FastAPI evaluates dependency defaults
 ) -> dict[str, Any]:
     return {"url": "https://fake_url.com", "method": "put", "data": {}}
 

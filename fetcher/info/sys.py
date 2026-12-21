@@ -2,8 +2,8 @@ import os
 import platform
 import socket
 
-import GPUtil
 import psutil
+import pynvml
 from pydantic import BaseModel
 
 
@@ -33,7 +33,7 @@ class SystemInfo(BaseModel):
     host: HostInfo
     os: OSInfo
     sys: CPUInfo
-    gpus: list[GPUInfo]
+    gpus: dict[str, GPUInfo]
 
 
 def collect() -> SystemInfo:
@@ -66,11 +66,22 @@ def collect_sys() -> CPUInfo:
     )
 
 
-def collect_gpus() -> list[GPUInfo]:
-    return [
-        GPUInfo(
-            model=gpu.name,
-            memory=int(gpu.memoryTotal),
-        )
-        for gpu in GPUtil.getGPUs()
-    ]
+def collect_gpus() -> dict[str, GPUInfo]:
+    try:
+        pynvml.nvmlInit()
+    except pynvml.NVMLError:
+        return {}
+
+    try:
+        gpus = {}
+        for index in range(pynvml.nvmlDeviceGetCount()):
+            handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+            uuid = pynvml.nvmlDeviceGetUUID(handle)
+            name = pynvml.nvmlDeviceGetName(handle)
+            gpus[uuid.decode() if isinstance(uuid, bytes) else uuid] = GPUInfo(
+                model=name.decode() if isinstance(name, bytes) else name,
+                memory=int(pynvml.nvmlDeviceGetMemoryInfo(handle).total >> 20),
+            )
+        return gpus
+    finally:
+        pynvml.nvmlShutdown()

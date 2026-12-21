@@ -1,0 +1,6 @@
+# Known stubtest false positives: a multi-value `Literal` alias is reported as
+# "is not a Union". Fixed upstream in python/mypy#22667 (issue #22666), not yet
+# released as of mypy 2.5.0. stubtest fails on unused entries, so once mypy is
+# upgraded to a release containing the fix, remove these entries.
+fetcher.models.FileType
+fetcher.models.Status

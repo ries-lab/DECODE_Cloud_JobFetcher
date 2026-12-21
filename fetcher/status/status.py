@@ -1,18 +1,19 @@
 from abc import abstractmethod
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import docker
 import docker.models
 import docker.models.containers
 from loguru import logger
 
-from fetcher.models import Status as JobStatus
+from fetcher import models
 
 
 class Status:
     def __init__(
         self,
-        ping: Callable[[JobStatus, int | None, str | None], Any],
+        ping: Callable[[models.Status, int | None, str | None], Any],
         *args: list[Any],
         **kwargs: dict[str, Any],
     ):
@@ -33,8 +34,8 @@ class Status:
 class ConstantStatus(Status):
     def __init__(
         self,
-        status: JobStatus,
-        ping: Callable[[JobStatus, int | None, str | None], Any],
+        status: models.Status,
+        ping: Callable[[models.Status, int | None, str | None], Any],
     ):
         """A status that never changes.
         Useful e.g. while pre-processing a job, where until the job is started, the status is always "preprocessing".
@@ -55,7 +56,7 @@ class DockerStatus(Status):
     def __init__(
         self,
         container: docker.models.containers.Container,
-        ping: Callable[[JobStatus, int | None, str | None], Any],
+        ping: Callable[[models.Status, int | None, str | None], Any],
         update_on_ping: bool = True,
     ):
         """A status that is based on a Docker container.

@@ -116,7 +116,7 @@ def test_container_remove_error_does_not_prevent_directory_cleanup(
     if "fn" in saved_remove:
         try:
             saved_remove["fn"]()
-        except Exception:
+        except Exception:  # noqa: BLE001, S110 - cleanup must not mask the test result
             pass
 
 

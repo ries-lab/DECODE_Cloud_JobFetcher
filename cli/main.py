@@ -9,7 +9,6 @@ import docker
 import docker.models
 import docker.models.containers
 import dotenv
-import GPUtil
 from loguru import logger
 from requests.exceptions import HTTPError, RequestException
 
@@ -20,8 +19,8 @@ from fetcher.docker import manager
 def main(max_iters: int | None = None) -> None:
     dotenv.load_dotenv(override=True)
 
-    TIMEOUT_JOB = int(os.getenv("TIMEOUT_JOB", 10))
-    TIMEOUT_STATUS = int(os.getenv("TIMEOUT_STATUS", 10))
+    TIMEOUT_JOB = int(os.getenv("TIMEOUT_JOB", "10"))
+    TIMEOUT_STATUS = int(os.getenv("TIMEOUT_STATUS", "10"))
 
     path_host_base = Path(
         os.getenv("PATH_HOST_BASE", "~/temp/decode_cloud/mounts")
@@ -51,12 +50,13 @@ def main(max_iters: int | None = None) -> None:
         pinger: status.pinger.ParallelPinger | status.pinger.SerialPinger | None = None
 
         try:
+            gpu = next(iter(worker_info.gpus.values()), None)
             jobs = api_worker.fetch_jobs(
                 limit=1,
                 cpu_cores=worker_info.sys.cores,
                 memory=worker_info.sys.memory,
-                gpu_model=(worker_info.gpus[0].model if worker_info.gpus else None),
-                gpu_memory=(worker_info.gpus[0].memory if worker_info.gpus else None),
+                gpu_model=gpu.model if gpu else None,
+                gpu_memory=gpu.memory if gpu else None,
             )
 
             if len(jobs) == 0:
@@ -119,7 +119,7 @@ def main(max_iters: int | None = None) -> None:
                 {
                     "device_requests": [
                         docker.types.DeviceRequest(
-                            device_ids=[gpu.uuid for gpu in GPUtil.getGPUs()],
+                            device_ids=list(worker_info.gpus),
                             capabilities=[["gpu"]],
                         )
                     ],
@@ -175,14 +175,14 @@ def main(max_iters: int | None = None) -> None:
                 api_job.ping(status="error", exit_code=res["StatusCode"], body=logs)
 
         except HTTPError as e:
-            if e.response.status_code == 404:
+            if e.response is not None and e.response.status_code == 404:
                 logger.warning(
                     f"Job {job_id} not found; it was probably deleted by the user."
                 )
                 if container and container.status == "running":
                     container.kill()
             else:
-                raise e
+                raise
 
         except RequestException as e:
             logger.warning(
@@ -205,7 +205,7 @@ def main(max_iters: int | None = None) -> None:
                         if container.status == "running":
                             logger.info(f"Stopping running container for job {job_id}")
                             container.stop()
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - cleanup must not mask job results
                         logger.warning(
                             f"Failed to stop container for job {job_id}: {e}"
                         )
@@ -213,7 +213,7 @@ def main(max_iters: int | None = None) -> None:
                     try:
                         logger.info(f"Removing container for job {job_id}")
                         container.remove()
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - cleanup must not mask job results
                         logger.warning(
                             f"Failed to remove container for job {job_id}: {e}"
                         )
@@ -223,7 +223,7 @@ def main(max_iters: int | None = None) -> None:
                     try:
                         logger.info(f"Removing job directory {path_job}")
                         shutil.rmtree(path_job)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - cleanup must not mask job results
                         logger.warning(
                             f"Failed to clean up job directory {path_job}: {e}"
                         )

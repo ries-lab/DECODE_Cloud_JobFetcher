@@ -47,9 +47,9 @@ class AccessTokenAuth(AccessToken):
 
     @property
     def access_token(self) -> str:
-        if self._expiry < datetime.datetime.now(
-            tz=datetime.timezone.utc
-        ) + datetime.timedelta(seconds=self._min_validity):
+        if self._expiry < datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(
+            seconds=self._min_validity
+        ):
             self._refresh()
         return self._access_token
 
@@ -63,6 +63,6 @@ class AccessTokenAuth(AccessToken):
             ClientId=self._client_id,
         )
         self._access_token: str = response["AuthenticationResult"]["IdToken"]
-        self._expiry = datetime.datetime.now(
-            tz=datetime.timezone.utc
-        ) + datetime.timedelta(seconds=response["AuthenticationResult"]["ExpiresIn"])
+        self._expiry = datetime.datetime.now(tz=datetime.UTC) + datetime.timedelta(
+            seconds=response["AuthenticationResult"]["ExpiresIn"]
+        )

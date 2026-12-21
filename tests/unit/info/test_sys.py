@@ -36,4 +36,4 @@ def test_sys() -> None:
 
 def test_gpu() -> None:
     out = sys.collect_gpus()
-    assert isinstance(out, list)
+    assert isinstance(out, dict)

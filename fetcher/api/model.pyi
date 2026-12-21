@@ -1,13 +1,15 @@
-from typing import Any, Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel
 
+from fetcher.models import FileType
+
 class HardwareSpecs(BaseModel):
-    cpu_cores: Optional[int]
-    memory: Optional[int]
-    gpu_model: Optional[str]
-    gpu_archi: Optional[str]
-    gpu_mem: Optional[int]
+    cpu_cores: int | None
+    memory: int | None
+    gpu_model: str | None
+    gpu_archi: str | None
+    gpu_mem: int | None
 
 class MetaSpecs(BaseModel):
     job_id: int
@@ -17,16 +19,16 @@ class MetaSpecs(BaseModel):
         extra: Literal["allow"]
 
 class AppSpecs(BaseModel):
-    cmd: Optional[list[str]]
-    env: Optional[dict[str, str]]
+    cmd: list[str] | None
+    env: dict[str, str] | None
 
 class HandlerSpecs(BaseModel):
     image_url: str
-    image_name: Optional[str]
-    image_version: Optional[str]
-    entrypoint: Optional[str]
-    files_down: Optional[dict[str, str]]
-    files_up: Optional[dict[Any, str]]
+    image_name: str | None
+    image_version: str | None
+    entrypoint: str | None
+    files_down: dict[str, str] | None
+    files_up: dict[FileType, str] | None
 
 class JobSpecs(BaseModel):
     app: AppSpecs

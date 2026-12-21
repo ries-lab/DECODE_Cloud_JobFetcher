@@ -1,7 +1,8 @@
 import os
 import time
+from collections.abc import Generator
 from multiprocessing import Process
-from typing import Any, Generator
+from typing import Any
 
 import docker
 import pytest
@@ -26,7 +27,7 @@ def docker_image() -> str:
 
 
 @pytest.fixture(scope="session", autouse=True)
-def api_url() -> Generator[str, Any, None]:
+def api_url() -> Generator[str, Any]:
     app = "mock_api.app.app:app"
     port = 8000
     host = "0.0.0.0"

@@ -13,6 +13,6 @@ retry_strategy = Retry(
 adapter = HTTPAdapter(max_retries=retry_strategy)
 session = requests.Session()
 # Always raise for status
-session.hooks = {"response": lambda r, *args, **kwargs: r.raise_for_status()}
+session.hooks = {"response": [lambda r, *args, **kwargs: r.raise_for_status()]}
 session.mount("http://", adapter)
 session.mount("https://", adapter)

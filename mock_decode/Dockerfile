@@ -1,4 +1,4 @@
-FROM python:3.10
+FROM python:3.15
 
 ARG VERSION
 LABEL mock_decode.version=$VERSION

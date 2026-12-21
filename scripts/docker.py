@@ -3,9 +3,9 @@ from pathlib import Path
 
 import docker
 import dotenv
-import GPUtil
 
-from scripts.vars import get_git_branch, get_package_name, get_python_version
+from fetcher.info import sys as system_info
+from scripts.vars import get_git_branch, get_package_name
 
 
 def _get_client() -> docker.DockerClient:
@@ -23,7 +23,6 @@ def build() -> None:
         nocache=True,
         rm=True,
         pull=True,
-        buildargs={"PYTHON_VERSION": get_python_version()},
     )
 
 
@@ -51,7 +50,7 @@ def run() -> None:
         },
         device_requests=[
             docker.types.DeviceRequest(
-                device_ids=[gpu.uuid for gpu in GPUtil.getGPUs()],
+                device_ids=list(system_info.collect_gpus()),
                 capabilities=[["gpu"]],
             )
         ],
@@ -79,5 +78,6 @@ def cleanup() -> None:
     stop()
     client = _get_client()
     for image in client.images.list(name=get_package_name()):
+        assert image.id is not None
         client.images.remove(image.id, force=True)
     client.images.prune(filters={"dangling": True})

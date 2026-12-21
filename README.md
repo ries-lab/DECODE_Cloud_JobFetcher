@@ -48,15 +48,13 @@ For this, you can for example:
 ## Development guide
 
 ### Prepare the development environment
-We use [poetry](https://python-poetry.org/) for dependency tracking.
+We use [uv](https://docs.astral.sh/uv/) for dependency tracking.
 See online guides on how to use it, but this setup should work:
- - `conda create -n "3-11-13" python=3.11.13`
- - `conda activate 3-11-13`
- - `pip install pipx`
- - `pipx install poetry`
- - `poetry env use /path/to/conda/env/bin/python`
- - `poetry install`
-Afterwards, when you need a new package, use `poetry add [--group dev] <package>` to add new dependencies.
+ - `conda create -n "3-15" python=3.15`
+ - `conda activate 3-15`
+ - `pip install uv`
+ - `uv sync`
+Afterwards, when you need a new package, add it to `pyproject.toml` and run `uv lock`.
 The `--group dev` option adds the dependency only for development (e.g., pre-commit hooks, pytest, ...).
 
 Install the pre-commit hooks: `pre-commit install`.
@@ -68,22 +66,22 @@ These currently include ruff and mypy.
 See the section in "Usage guide" above.
 
 #### Start the job fetcher
-`poetry run run`
+`uv run run`
 
 #### Docker
 Alternatively, you can build a Docker image.
-For this, run `poetry run docker-build`:
+For this, run `uv run docker-build`:
 This will create a Docker image named `api:<branch_name>`.  
-To run the Docker container, use `poetry run docker-run`.  
-To stop and delete all containers for this package, use `poetry run docker-stop`.
-If you want to additionally remove all images for this package and prune dangling images, run `poetry run docker-cleanup`.
+To run the Docker container, use `uv run docker-run`.
+To stop and delete all containers for this package, use `uv run docker-stop`.
+If you want to additionally remove all images for this package and prune dangling images, run `uv run docker-cleanup`.
 
 Note that to run GPU jobs you will need the [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
 ### Tests
 
 #### Automatic tests
-Run them with `poetry run pytest`.
+Run them with `uv run pytest`.
 
 #### Manual tests
 To test without worker-facing API running:
